@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindEase - AI Mood Tracker</title>
+<style>
+  body {
+    font-family: 'Nunito', sans-serif;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(to bottom, #B39DDB, #81D4FA);
+    color: #333;
+  }
+
+  header {
+    padding: 20px;
+    text-align: center;
+    font-size: 2rem;
+    color: #fff;
+  }
+
+  /* Tabs Styles */
+  .tab {
+    overflow: hidden;
+    background-color: #fff;
+    display: flex;
+    justify-content: space-around;
+    border-bottom: 2px solid #ccc;
+  }
+
+  .tab button {
+    background-color: inherit;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    padding: 14px 20px;
+    font-size: 16px;
+    transition: 0.3s;
+    border-radius: 10px 10px 0 0;
+  }
+
+  .tab button:hover {
+    background-color: #B39DDB;
+    color: white;
+  }
+
+  .tab button.active {
+    background-color: #81D4FA;
+    color: white;
+  }
+
+  /* Tab content */
+  .tabcontent {
+    display: none;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.85);
+    margin: 0 20px 20px 20px;
+    border-radius: 20px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  }
+
+  /* Mood Buttons */
+  .mood-buttons button {
+    font-size: 2rem;
+    margin: 10px;
+    padding: 15px 25px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .mood-buttons button:hover {
+    transform: scale(1.2);
+  }
+
+  #chatBox {
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    padding: 10px;
+    height: 200px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+    background: #f9f9f9;
+  }
+
+  #userInput {
+    width: 70%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    margin-right: 5px;
+  }
+
+  #sendBtn {
+    padding: 10px 15px;
+    border-radius: 10px;
+    border: none;
+    background-color: #B39DDB;
+    color: white;
+    cursor: pointer;
+  }
+
+  #chartContainer {
+    width: 100%;
+    height: 250px;
+  }
+</style>
+</head>
+<body>
+
+<header>MindEase – AI Mood Tracker & Companion</header>
+
+<!-- Tabs -->
+<div class="tab">
+  <button class="tablinks active" onclick="openTab(event,'Mood')">Mood Tracker</button>
+  <button class="tablinks" onclick="openTab(event,'Chat')">Chatbot</button>
+  <button class="tablinks" onclick="openTab(event,'Affirmation')">Affirmations</button>
+</div>
+
+<!-- Mood Tracker Tab -->
+<div id="Mood" class="tabcontent" style="display:block;">
+  <h2>How are you feeling today?</h2>
+  <div class="mood-buttons">
+    <button onclick="logMood('happy')">🙂</button>
+    <button onclick="logMood('okay')">😐</button>
+    <button onclick="logMood('sad')">😔</button>
+    <button onclick="logMood('angry')">😡</button>
+    <button onclick="logMood('anxious')">😟</button>
+  </div>
+  <div id="chartContainer">
+    <canvas id="moodChart"></canvas>
+  </div>
+</div>
+
+<!-- Chatbot Tab -->
+<div id="Chat" class="tabcontent">
+  <h2>Chat with MindBot</h2>
+  <div id="chatBox"></div>
+  <input type="text" id="userInput" placeholder="How are you feeling?">
+  <button id="sendBtn">Send</button>
+</div>
+
+<!-- Affirmations Tab -->
+<div id="Affirmation" class="tabcontent">
+  <h2>Daily Affirmation</h2>
+  <p id="affirmation">“You are stronger than you think. Keep going!”</p>
+  <button onclick="newAffirmation()">Get New Affirmation</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Tab Functionality
+  function openTab(evt, tabName) {
+    var i, tabcontent, tablinks;
+    tabcontent = document.getElementsByClassName("tabcontent");
+    for (i = 0; i < tabcontent.length; i++) { tabcontent[i].style.display = "none"; }
+    tablinks = document.getElementsByClassName("tablinks");
+    for (i = 0; i < tablinks.length; i++) { tablinks[i].className = tablinks[i].className.replace(" active", ""); }
+    document.getElementById(tabName).style.display = "block";
+    evt.currentTarget.className += " active";
+  }
+
+  // Mood Tracker Logic
+  let moodCounts = { happy: 0, okay: 0, sad: 0, angry: 0, anxious: 0 };
+  const ctx = document.getElementById('moodChart').getContext('2d');
+  const moodChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ["🙂 Happy", "😐 Okay", "😔 Sad", "😡 Angry", "😟 Anxious"],
+      datasets: [{
+        label: 'Mood Counts',
+        data: [0,0,0,0,0],
+        backgroundColor: ['#FFEB3B','#81D4FA','#F48FB1','#FF8A65','#CE93D8']
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  function logMood(mood) {
+    moodCounts[mood]++;
+    moodChart.data.datasets[0].data = [
+      moodCounts.happy,
+      moodCounts.okay,
+      moodCounts.sad,
+      moodCounts.angry,
+      moodCounts.anxious
+    ];
+    moodChart.update();
+    alert(`Your mood "${mood}" has been logged!`);
+  }
+
+  // Chatbot Logic (Static demo)
+  const chatBox = document.getElementById('chatBox');
+  document.getElementById('sendBtn').addEventListener('click', () => {
+    const userMsg = document.getElementById('userInput').value;
+    if(!userMsg) return;
+    chatBox.innerHTML += `<p><strong>You:</strong> ${userMsg}</p>`;
+    document.getElementById('userInput').value = '';
+    setTimeout(() => {
+      chatBox.innerHTML += `<p><strong>MindBot:</strong> That’s okay! Remember to take deep breaths and stay positive 😊</p>`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }, 800);
+  });
+
+  // Affirmations Logic
+  const affirmations = [
+    "You are stronger than you think.",
+    "Every day is a new beginning.",
+    "Keep going—you are doing great!",
+    "Take a deep breath and relax.",
+    "Believe in yourself and your abilities."
+  ];
+  function newAffirmation() {
+    const rand = Math.floor(Math.random() * affirmations.length);
+    document.getElementById('affirmation').innerText = affirmations[rand];
+  }
+</script>
+</body>
+</html>
